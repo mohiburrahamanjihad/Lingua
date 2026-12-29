@@ -1,1 +1,39 @@
 
+name: Build LINGUA APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip LINGUA_Job_Candidates_Flutter_Source.zip -d /tmp/lingua
+          cp -R /tmp/lingua/lib .
+          cp /tmp/lingua/pubspec.yaml .
+          cp /tmp/lingua/README.md .
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - run: flutter create --platforms=android .
+
+      - run: flutter pub get
+
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LINGUA-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
